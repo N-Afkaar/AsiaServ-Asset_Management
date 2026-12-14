@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sequence Diagram — AsiaServ Asset Management</title>
+  <meta name="description" content="Dokumentasi lengkap sequence diagram sistem AsiaServ Asset Management berbasis CodeIgniter MVC"/>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <!-- Mermaid.js -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+  <style>
+    :root {
+      --primary:       #000000; /* Hitam pekat untuk aksen utama/teks judul */
+      --primary-light: #475569; /* Abu-abu gelap */
+      --secondary:     #1e293b; /* Abu-abu gelap variasi */
+      --accent:        #000000; /* Disamakan hitam agar formal */
+      --accent2:       #64748b; /* Abu-abu medium */
+      --bg-dark:       #f8fafc; /* Latar belakang luar putih bersih sedikit keabuan */
+      --bg-card:       #ffffff; /* Latar belakang kanvas/card putih solid murni */
+      --bg-card2:      #f1f5f9; /* Latar belakang tabel / area pembungkus abu-abu sangat muda */
+      --border:        #cbd5e1; /* Garis pembatas abu-abu tipis yang rapi */
+      --text:          #0f172a; /* Warna teks utama hitam/gelap kontras */
+      --text-muted:    #64748b; /* Warna teks tambahan/keterangan abu-abu */
+      --glass:         rgba(0, 0, 0, 0.03); /* Transparansi sangat tipis */
+      --shadow:        0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 0 2rem;
+    }
+    .header-inner {
+      max-width: 1300px; margin: 0 auto;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      height: 60px; gap: 1rem;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.05rem;
+      color: var(--text); text-decoration: none;
+    }
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: #fff;
+    }
+    .header-actions { display: flex; gap: .6rem; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .45rem 1rem; border-radius: 8px; border: none;
+      cursor: pointer; font-family: 'Inter', sans-serif;
+      font-size: .82rem; font-weight: 600;
+      transition: all .18s ease; text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 2px 8px rgba(79,70,229,.3);
+    }
+    .btn-primary:hover { background: #4338CA; box-shadow: 0 4px 14px rgba(79,70,229,.4); transform: translateY(-1px); }
+    .btn-outline {
+      background: #fff; color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+    .btn-green {
+      background: var(--secondary); color: #fff;
+      box-shadow: 0 2px 8px rgba(5,150,105,.25);
+    }
+    .btn-green:hover { background: #047857; transform: translateY(-1px); }
+
+    /* Download per diagram */
+    .btn-download {
+      background: var(--primary-bg); color: var(--primary);
+      border: 1px solid rgba(79,70,229,.25);
+      font-size: .78rem; padding: .38rem .8rem;
+    }
+    .btn-download:hover { background: var(--primary); color: #fff; }
+
+    .btn-download-svg {
+      background: var(--secondary-bg); color: var(--secondary);
+      border: 1px solid rgba(5,150,105,.25);
+      font-size: .78rem; padding: .38rem .8rem;
+    }
+    .btn-download-svg:hover { background: var(--secondary); color: #fff; }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 1300px; margin: 0 auto;
+      padding: 3rem 2rem 1.5rem; text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: var(--primary-bg); border: 1px solid rgba(79,70,229,.3);
+      color: var(--primary); padding: .3rem .85rem; border-radius: 999px;
+      font-size: .75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+      font-weight: 800; color: var(--text);
+      margin-bottom: .5rem;
+    }
+    .hero h1 span { color: var(--primary); }
+    .hero p { color: var(--text-muted); font-size: .95rem; max-width: 560px; margin: 0 auto 2rem; }
+
+    /* ── STATS ── */
+    .stats {
+      display: flex; justify-content: center;
+      gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem;
+    }
+    .stat-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: .85rem 1.4rem;
+      text-align: center; min-width: 120px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-num {
+      font-size: 1.7rem; font-weight: 800; color: var(--primary);
+    }
+    .stat-label { font-size: .72rem; color: var(--text-muted); margin-top: .1rem; }
+
+    /* ── TOC ── */
+    .toc-section { max-width: 1300px; margin: 0 auto 2rem; padding: 0 2rem; }
+    .toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .65rem; }
+    .toc-item {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: .8rem 1rem;
+      display: flex; align-items: center; gap: .7rem;
+      cursor: pointer; transition: all .18s;
+      text-decoration: none; color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .toc-item:hover {
+      border-color: var(--primary); background: var(--primary-bg);
+      color: var(--primary); transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .toc-num {
+      width: 30px; height: 30px; border-radius: 7px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .78rem; font-weight: 700; flex-shrink: 0;
+    }
+    .toc-text { font-size: .85rem; font-weight: 500; }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-size: .85rem; font-weight: 600;
+      color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: .08em; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    /* ── MAIN ── */
+    .main { max-width: 1300px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+    /* ── DIAGRAM CARD ── */
+    .diagram-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 16px; margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden; transition: box-shadow .25s;
+    }
+    .diagram-card:hover { box-shadow: var(--shadow); }
+
+    .card-header {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 1rem;
+      padding: 1.1rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-header);
+      flex-wrap: wrap;
+    }
+    .card-header-left { display: flex; align-items: center; gap: .85rem; }
+    .card-num {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .95rem; color: #fff;
+      flex-shrink: 0;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .card-subtitle { font-size: .78rem; color: var(--text-muted); margin-top: .12rem; }
+    .card-actions { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+
+    /* ── BADGE ── */
+    .badge {
+      padding: .2rem .6rem; border-radius: 999px;
+      font-size: .7rem; font-weight: 600;
+    }
+    .badge-indigo { background: var(--primary-bg); color: var(--primary); border: 1px solid rgba(79,70,229,.2); }
+    .badge-green  { background: var(--secondary-bg); color: var(--secondary); border: 1px solid rgba(5,150,105,.2); }
+    .badge-red    { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(220,38,38,.2); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(217,119,6,.2); }
+    .badge-gray   { background: #F1F5F9; color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* ── CARD BODY & DIAGRAM ── */
+    .card-body { padding: 1.4rem; }
+    .mermaid-wrap {
+      background: #FAFBFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1rem;
+      overflow-x: auto;
+      position: relative;
+    }
+    .mermaid { display: flex; justify-content: center; }
+    .mermaid svg { max-width: 100%; height: auto; }
+
+    /* ── CARD DESCRIPTION ── */
+    .card-desc {
+      padding: .9rem 1.4rem 1.1rem;
+      border-top: 1px solid var(--border);
+      background: #FAFBFC;
+    }
+    .desc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .5rem; }
+    .desc-item { display: flex; align-items: flex-start; gap: .45rem; font-size: .8rem; color: var(--text-muted); }
+    .desc-icon { color: var(--secondary); flex-shrink: 0; margin-top: 1px; }
+
+    /* ── ARCH TABLE ── */
+    .arch-table { width: 100%; border-collapse: collapse; }
+    .arch-table th {
+      background: var(--bg-header); color: var(--text-muted);
+      text-align: left; padding: .7rem 1rem;
+      font-size: .78rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em;
+      border-bottom: 1px solid var(--border);
+    }
+    .arch-table td {
+      padding: .7rem 1rem; font-size: .85rem;
+      border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    .arch-table tr:last-child td { border-bottom: none; }
+    .arch-table tr:hover td { background: var(--bg-header); }
+    .code-tag {
+      font-family: 'Fira Code', monospace; font-size: .78rem;
+      background: var(--primary-bg); color: var(--primary);
+      padding: .12rem .4rem; border-radius: 4px;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 5rem; right: 2rem;
+      background: var(--text); color: #fff;
+      padding: .65rem 1.1rem; border-radius: 10px;
+      font-size: .83rem; font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0; transform: translateY(10px);
+      transition: all .25s; z-index: 500;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── SCROLL TOP ── */
+    #scrollTop {
+      position: fixed; bottom: 2rem; right: 2rem;
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--primary); border: none; color: #fff;
+      font-size: 1rem; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(79,70,229,.35);
+      display: none; align-items: center; justify-content: center;
+      transition: all .2s; z-index: 200;
+    }
+    #scrollTop.show { display: flex; }
+    #scrollTop:hover { background: #4338CA; transform: translateY(-2px); }
+
+    /* ── LOADING ── */
+    #loading {
+      position: fixed; inset: 0;
+      background: #fff;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem; z-index: 9999; transition: opacity .4s;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── PRINT ── */
+    @media print {
+      .site-header, .header-actions, .stats, .toc-section,
+      .card-actions, #scrollTop, .toast { display: none !important; }
+      .diagram-card { break-inside: avoid; margin-bottom: 1.5rem; box-shadow: none; border: 1px solid #ccc; }
+      .card-desc { background: #fff; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .hero { padding: 1.5rem 1rem 1rem; }
+      .main { padding: 0 1rem 3rem; }
+      .card-header { flex-direction: column; align-items: flex-start; }
+      .card-actions { margin-top: .5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p style="color:#64748B;font-size:.88rem;">Merender diagram...</p>
+</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-icon">🏗</div>
+      <span>AsiaServ — Sequence Diagram</span>
+    </a>
+    <div class="header-actions">
+      <button class="btn btn-outline" onclick="window.print()">🖨️ Print / PDF</button>
+      <button class="btn btn-primary" onclick="downloadFullHTML()">⬇️ Download HTML</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">📐 Dokumentasi Teknis</div>
+  <h1>Sequence Diagram<br/><span>AsiaServ Asset Management</span></h1>
+  <p>Dokumentasi alur sistem lengkap berbasis <strong>CodeIgniter MVC</strong>. Setiap diagram dapat didownload sebagai gambar PNG.</p>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num">9</div><div class="stat-label">Alur Utama</div></div>
+    <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Role Pengguna</div></div>
+    <div class="stat-card"><div class="stat-num">8+</div><div class="stat-label">Controller</div></div>
+    <div class="stat-card"><div class="stat-num">10+</div><div class="stat-label">Model Database</div></div>
+    <div class="stat-card"><div class="stat-num">MVC</div><div class="stat-label">Arsitektur</div></div>
+  </div>
+</section>
+
+<!-- TOC -->
+<section class="toc-section">
+  <div class="section-title">📋 Daftar Isi — Klik untuk loncat ke alur</div>
+  <div class="toc-grid">
+    <a href="#sd1" class="toc-item"><div class="toc-num">1</div><div class="toc-text">Login &amp; Logout</div></a>
+    <a href="#sd2" class="toc-item"><div class="toc-num">2</div><div class="toc-text">Registrasi User Baru</div></a>
+    <a href="#sd3" class="toc-item"><div class="toc-num">3</div><div class="toc-text">Dashboard Admin / GA</div></a>
+    <a href="#sd4" class="toc-item"><div class="toc-num">4</div><div class="toc-text">Manajemen Produk ATK</div></a>
+    <a href="#sd5" class="toc-item"><div class="toc-num">5</div><div class="toc-text">Pengambilan ATK (Admin)</div></a>
+    <a href="#sd6" class="toc-item"><div class="toc-num">6</div><div class="toc-text">Pengambilan ATK (Karyawan)</div></a>
+    <a href="#sd7" class="toc-item"><div class="toc-num">7</div><div class="toc-text">Manajemen Inventory</div></a>
+    <a href="#sd8" class="toc-item"><div class="toc-num">8</div><div class="toc-text">Manajemen Akun User</div></a>
+    <a href="#sd9" class="toc-item"><div class="toc-num">9</div><div class="toc-text">Session Timeout</div></a>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ─────────────────────────────────────── SD1 ── -->
+  <div class="diagram-card" id="sd1">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-num" style="background:linear-gradient(135deg,#4F46E5,#7C3AED)">1</div>
+        <div>
+          <div class="card-title">Login &amp; Logout</div>
+          <div class="card-subtitle">Autentikasi berbasis session dengan role-based redirect &amp; timeout otomatis</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="badge badge-indigo">Auth/Login.php</span>
+        <span class="badge badge-green">Akun_model</span>
+        <button class="btn btn-download" onclick="downloadPNG('diagram-sd1','Alur_1_Login_Logout')">📥 Download PNG</button>
+        <button class="btn btn-download-svg" onclick="downloadSVG('diagram-sd1','Alur_1_Login_Logout')">📄 SVG</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mermaid-wrap">
+        <div class="mermaid" id="diagram-sd1">
+%%{init:{'theme':'default','themeVariables':{'primaryColor':'#EEF2FF','primaryTextColor':'#1E293B','primaryBorderColor':'#4F46E5','lineColor':'#64748B','secondaryColor':'#F1F5F9','tertiaryColor':'#F8FAFC','edgeLabelBackground':'#fff','noteBkgColor':'#FEF3C7','noteTextColor':'#92400E','activationBorderColor':'#4F46E5','activationBkgColor':'#EEF2FF','sequenceNumberColor':'#fff','fontSize':'14px'}}}%%
+sequenceDiagram
+    actor U as User / Admin / GA
+    participant B as Browser
+    participant LC as Login Controller
+    participant AM as Akun_model
+    participant DB as Database
+    participant S as Session
+
+    U->>B: Akses /login
+    B->>LC: GET index()
+    LC->>S: Cek session logged_in
+    alt Sudah login
+        S-->>LC: logged_in = TRUE
+        LC-->>B: Redirect Dashboard (role-based)
+    else Belum login
+        LC-->>B: Load View login.php
+    end
+
+    U->>B: Submit form (username, password)
+    B->>LC: POST ceklogin()
+    LC->>LC: Form Validation
+    alt Validasi gagal
+        LC-->>B: Load login.php + error
+    else Validasi berhasil
+        LC->>AM: getByUsernamePassword(username, md5(pass))
+        AM->>DB: SELECT FROM akun WHERE username & password
+        DB-->>AM: Data user
+        AM-->>LC: $data user
+        alt User tidak ditemukan
+            LC->>S: set_flashdata(pesan_error)
+            LC-->>B: Redirect /login
+        else User ditemukan
+            LC->>S: set_userdata(user_id, role, logged_in, last_activity)
+            alt Role = Admin / GA
+                LC-->>B: Redirect Admin_Dashboard_Controller
+            else Role = User
+                LC-->>B: Redirect user/dashboard
+            end
+        end
+    end
+
+    Note over U,S: LOGOUT
+    U->>B: Klik Logout
+    B->>LC: GET logout()
+    LC->>S: unset_userdata() + sess_destroy()
+    LC-->>B: Redirect /login
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="desc-icon">✅</span> Password di-hash MD5 sebelum query ke DB</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Redirect otomatis berdasarkan role user</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Session timeout 3600 detik (60 menit)</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Logout menghapus seluruh data session</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────── SD2 ── -->
+  <div class="diagram-card" id="sd2">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-num" style="background:linear-gradient(135deg,#059669,#10B981)">2</div>
+        <div>
+          <div class="card-title">Registrasi User Baru</div>
+          <div class="card-subtitle">Pendaftaran akun mandiri dengan validasi form &amp; upload foto profil opsional</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="badge badge-green">Auth/Regis.php</span>
+        <span class="badge badge-indigo">Akun_model</span>
+        <button class="btn btn-download" onclick="downloadPNG('diagram-sd2','Alur_2_Registrasi')">📥 Download PNG</button>
+        <button class="btn btn-download-svg" onclick="downloadSVG('diagram-sd2','Alur_2_Registrasi')">📄 SVG</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mermaid-wrap">
+        <div class="mermaid" id="diagram-sd2">
+%%{init:{'theme':'default','themeVariables':{'primaryColor':'#D1FAE5','primaryTextColor':'#1E293B','primaryBorderColor':'#059669','lineColor':'#64748B','secondaryColor':'#F1F5F9','tertiaryColor':'#F8FAFC','noteBkgColor':'#FEF3C7','noteTextColor':'#92400E','fontSize':'14px'}}}%%
+sequenceDiagram
+    actor U as Calon User
+    participant B as Browser
+    participant RC as Regis Controller
+    participant AM as Akun_model
+    participant DB as Database
+
+    U->>B: Akses /regis
+    B->>RC: GET index()
+    RC->>AM: autoId()
+    AM->>DB: SELECT MAX(id_akun) FROM akun
+    DB-->>AM: ID baru
+    AM-->>RC: $idAkun
+    RC-->>B: Load View registrasi.php
+
+    U->>B: Isi form & submit
+    B->>RC: POST insert()
+    RC->>RC: Form Validation (username unique, email valid, dll)
+    alt Validasi gagal
+        RC-->>B: Load registrasi.php + pesan error
+    else Validasi berhasil
+        alt Ada foto profil
+            RC->>RC: Upload foto ke /assets/image/profile/
+            RC->>DB: INSERT akun (role=User, foto_profile, md5(pass), status=1)
+        else Tanpa foto
+            RC->>DB: INSERT akun (role=User, md5(pass), status=1)
+        end
+        DB-->>RC: Success
+        RC->>RC: set_flashdata(pesan_success)
+        RC-->>B: Redirect /regis
+    end
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="desc-icon">✅</span> Username dan email harus unik (is_unique)</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Role default = "User" saat registrasi mandiri</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Foto profil opsional (gif/jpg/png/jpeg)</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Password dienkripsi MD5 sebelum disimpan</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────── SD3 ── -->
+  <div class="diagram-card" id="sd3">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-num" style="background:linear-gradient(135deg,#DC2626,#EF4444)">3</div>
+        <div>
+          <div class="card-title">Dashboard Admin / GA</div>
+          <div class="card-subtitle">Rekap pengambilan ATK, grafik statistik, export Excel &amp; PDF</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="badge badge-red">Admin_Dashboard_Controller</span>
+        <span class="badge badge-indigo">Atk_Pengambilan_model</span>
+        <button class="btn btn-download" onclick="downloadPNG('diagram-sd3','Alur_3_Dashboard_Admin')">📥 Download PNG</button>
+        <button class="btn btn-download-svg" onclick="downloadSVG('diagram-sd3','Alur_3_Dashboard_Admin')">📄 SVG</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mermaid-wrap">
+        <div class="mermaid" id="diagram-sd3">
+%%{init:{'theme':'default','themeVariables':{'primaryColor':'#FEE2E2','primaryTextColor':'#1E293B','primaryBorderColor':'#DC2626','lineColor':'#64748B','secondaryColor':'#F1F5F9','tertiaryColor':'#F8FAFC','noteBkgColor':'#FEF3C7','noteTextColor':'#92400E','fontSize':'14px'}}}%%
+sequenceDiagram
+    actor A as Admin / GA
+    participant B as Browser
+    participant DC as Admin_Dashboard_Controller
+    participant PM as Atk_Pengambilan_model
+    participant IM as Inventory_model
+    participant DB as Database
+    participant S as Session
+
+    A->>B: Akses /Admin/Admin_Dashboard_Controller
+    B->>DC: GET index()
+    DC->>S: Cek logged_in & role (admin/ga)
+    alt Tidak login
+        DC-->>B: Redirect /login
+    else Bukan admin/ga
+        DC-->>B: show_error 403
+    else Authorized
+        DC->>DC: check_timeout (1800 detik)
+        DC->>PM: getRekapPerBulan(bulan, tahun)
+        PM->>DB: SELECT SUM(jumlah) GROUP BY bulan
+        DB-->>PM: Data chart
+        PM-->>DC: labels & jumlah array
+        DC->>IM: jumlah_inventory()
+        IM->>DB: SELECT COUNT(*) FROM inventory
+        DB-->>IM: total_inventory
+        DC-->>B: Load admin_dashboard (grafik & statistik)
+    end
+
+    Note over A,DB: Export Excel
+    A->>B: Klik Export Excel
+    B->>DC: GET export_excel(bulan, tahun)
+    DC->>PM: rekapKaryawan + rekapDivisi
+    PM->>DB: SELECT peminjam, divisi, COUNT, SUM GROUP BY
+    DB-->>PM: Data rekap
+    PM-->>DC: rekap & rekap_divisi
+    DC->>DC: Generate PhpSpreadsheet (.xlsx)
+    DC-->>B: Download Rekap_ATK_*.xlsx
+
+    Note over A,DB: Export PDF
+    A->>B: Klik Export PDF
+    B->>DC: GET export_pdf(bulan, tahun)
+    DC->>DC: Generate via FPDF Library
+    DC-->>B: Download Rekap_ATK_*.pdf
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="desc-icon">✅</span> Hanya role Admin &amp; GA yang bisa akses</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Session timeout 30 menit (1800 detik)</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Export Excel: PhpSpreadsheet + logo perusahaan</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Export PDF: FPDF, rekap per karyawan &amp; divisi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────── SD4 ── -->
+  <div class="diagram-card" id="sd4">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-num" style="background:linear-gradient(135deg,#D97706,#F59E0B)">4</div>
+        <div>
+          <div class="card-title">Manajemen Produk ATK</div>
+          <div class="card-subtitle">CRUD produk ATK dengan filter kategori/lokasi &amp; export laporan</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="badge badge-yellow">Atk_Product_Controller</span>
+        <span class="badge badge-indigo">ATK_Product_model</span>
+        <button class="btn btn-download" onclick="downloadPNG('diagram-sd4','Alur_4_Produk_ATK')">📥 Download PNG</button>
+        <button class="btn btn-download-svg" onclick="downloadSVG('diagram-sd4','Alur_4_Produk_ATK')">📄 SVG</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mermaid-wrap">
+        <div class="mermaid" id="diagram-sd4">
+%%{init:{'theme':'default','themeVariables':{'primaryColor':'#FEF3C7','primaryTextColor':'#1E293B','primaryBorderColor':'#D97706','lineColor':'#64748B','secondaryColor':'#F1F5F9','tertiaryColor':'#F8FAFC','noteBkgColor':'#D1FAE5','noteTextColor':'#065F46','fontSize':'14px'}}}%%
+sequenceDiagram
+    actor A as Admin / GA
+    participant B as Browser
+    participant PC as Atk_Product_Controller
+    participant PM as ATK_Product_model
+    participant CM as ATK_Categories_model
+    participant LM as Location_model
+    participant DB as Database
+
+    A->>B: Akses halaman Produk ATK
+    B->>PC: GET index(filter_kategori, filter_lokasi)
+    PC->>PM: getAll(filter_kategori, filter_lokasi)
+    PM->>DB: SELECT atk_product JOIN brand, kategori, uom, lokasi
+    DB-->>PM: List produk ATK
+    PM-->>PC: $data product
+    PC->>CM: getAll()
+    PC->>LM: getAll()
+    PC-->>B: Load View (tabel produk + modal tambah)
+
+    Note over A,DB: Tambah Produk ATK
+    A->>B: Isi form tambah & submit
+    B->>PC: POST tambah()
+    PC->>PM: save()
+    PM->>DB: INSERT atk_product (nama, stok, kategori, brand, uom, lokasi, status=1)
+    DB-->>PM: Success
+    PC-->>B: Redirect ke index + flash success
+
+    Note over A,DB: Edit Produk ATK
+    A->>B: Klik Edit produk
+    B->>PC: GET view_ubah(atk_product_id)
+    PC->>PM: view_update(where, atk_product)
+    PM->>DB: SELECT * FROM atk_product WHERE id=?
+    DB-->>PM: Data produk
+    PC->>LM: getAll()
+    PC-->>B: Load View form update
+    A->>B: Submit form edit
+    B->>PC: POST update()
+    PC->>PM: update(where, data, atk_product)
+    PM->>DB: UPDATE atk_product SET ... WHERE id=?
+    DB-->>PM: Success
+    PC-->>B: Redirect + flash success
+
+    Note over A,DB: Export PDF Produk ATK
+    A->>B: Klik Export PDF
+    B->>PC: GET export_pdf(filter_kategori, filter_lokasi)
+    PC->>PM: get_data_filtered(...)
+    PM->>DB: SELECT * FROM atk_product JOIN ...
+    DB-->>PM: Data terfilter
+    PC->>PC: Generate PDF FPDF landscape A4
+    PC-->>B: Download Laporan_ATK.pdf
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="desc-icon">✅</span> Soft delete — status=0, data tidak hilang</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Filter berdasarkan kategori ATK &amp; lokasi</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> update_date otomatis diisi saat update</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Export Excel &amp; PDF support filter aktif</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────── SD5 ── -->
+  <div class="diagram-card" id="sd5">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-num" style="background:linear-gradient(135deg,#4F46E5,#DC2626)">5</div>
+        <div>
+          <div class="card-title">Pengambilan ATK oleh Admin (Langsung Approve)</div>
+          <div class="card-subtitle">Admin/GA menginput, approve, reject pengambilan ATK + pemotongan stok otomatis</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="badge badge-indigo">Atk_Pengambilan_Controller</span>
+        <span class="badge badge-red">status=1 Approved</span>
+        <button class="btn btn-download" onclick="downloadPNG('diagram-sd5','Alur_5_Pengambilan_Admin')">📥 Download PNG</button>
+        <button class="btn btn-download-svg" onclick="downloadSVG('diagram-sd5','Alur_5_Pengambilan_Admin')">📄 SVG</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mermaid-wrap">
+        <div class="mermaid" id="diagram-sd5">
+%%{init:{'theme':'default','themeVariables':{'primaryColor':'#EEF2FF','primaryTextColor':'#1E293B','primaryBorderColor':'#4F46E5','lineColor':'#64748B','secondaryColor':'#F1F5F9','tertiaryColor':'#FEE2E2','noteBkgColor':'#FEF3C7','noteTextColor':'#92400E','fontSize':'14px'}}}%%
+sequenceDiagram
+    actor A as Admin / GA
+    participant B as Browser
+    participant PC as Atk_Pengambilan_Controller
+    participant PM as Atk_Pengambilan_model
+    participant APM as ATK_Product_model
+    participant DB as Database
+
+    A->>B: Akses halaman Pengambilan ATK
+    B->>PC: GET index()
+    PC->>PM: get_filtered_pengambilan(filter_produk, filter_divisi, filter_lokasi)
+    PM->>DB: SELECT atk_pengambilan JOIN atk_product, divisi, lokasi
+    DB-->>PM: List pengambilan
+    PM-->>PC: $data pengambilan
+    PC->>APM: getAll()
+    PC->>PM: getDivisi(), getKategori(), get_all_produk()
+    PC-->>B: Load View (tabel + modal tambah)
+
+    Note over A,DB: Tambah Pengambilan (Admin - Langsung Approve)
+    A->>B: Isi form & submit
+    B->>PC: POST tambah()
+    PC->>DB: INSERT atk_pengambilan (status=1 Approved, tanggal=now())
+    PC->>DB: UPDATE atk_product SET stok = stok - jumlah WHERE id=?
+    DB-->>PC: Success
+    PC-->>B: Redirect ke index + flash success
+
+    Note over A,DB: Approve Pengajuan Karyawan
+    A->>B: Klik Approve pengajuan
+    B->>PC: GET approve_pengajuan(id)
+    PC->>DB: SELECT * FROM atk_pengambilan WHERE id=? AND status=2
+    DB-->>PC: Data pengajuan pending
+    PC->>PM: getStock(product_id)
+    PM->>DB: SELECT atk_product_stok WHERE id=?
+    DB-->>PM: stok_sekarang
+    PM-->>PC: integer stok
+    alt Stok tidak mencukupi
+        PC->>PC: set_flashdata(Stok tidak cukup)
+        PC-->>B: Redirect ke index
+    else Stok cukup
+        PC->>APM: reduceStock(product_id, jumlah)
+        APM->>DB: UPDATE atk_product SET stok = stok - jumlah WHERE id=?
+        PC->>DB: UPDATE atk_pengambilan SET status=1 WHERE id=?
+        DB-->>PC: Success
+        PC-->>B: Redirect + flash success
+    end
+
+    Note over A,DB: Reject Pengajuan
+    A->>B: Klik Reject + isi alasan
+    B->>PC: POST reject_pengajuan(id)
+    PC->>DB: UPDATE atk_pengambilan SET status=0, notes=notes+(DITOLAK:alasan) WHERE id=?
+    DB-->>PC: Success
+    PC-->>B: Redirect + flash success
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="desc-icon" style="color:#D97706">🟡</span> Status 2 = Pending (dari karyawan)</div>
+        <div class="desc-item"><span class="desc-icon" style="color:#059669">🟢</span> Status 1 = Approved (stok terpotong)</div>
+        <div class="desc-item"><span class="desc-icon" style="color:#DC2626">🔴</span> Status 0 = Rejected (stok tidak berubah)</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Pengecekan stok dilakukan sebelum approval</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────── SD6 ── -->
+  <div class="diagram-card" id="sd6">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-num" style="background:linear-gradient(135deg,#059669,#4F46E5)">6</div>
+        <div>
+          <div class="card-title">Pengambilan ATK oleh Karyawan (Self-Service)</div>
+          <div class="card-subtitle">Karyawan ajukan permintaan via NIK — masuk status Pending hingga disetujui Admin/GA</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="badge badge-green">status=2 Pending</span>
+        <span class="badge badge-indigo">Master_Karyawan_model</span>
+        <button class="btn btn-download" onclick="downloadPNG('diagram-sd6','Alur_6_Pengambilan_Karyawan')">📥 Download PNG</button>
+        <button class="btn btn-download-svg" onclick="downloadSVG('diagram-sd6','Alur_6_Pengambilan_Karyawan')">📄 SVG</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mermaid-wrap">
+        <div class="mermaid" id="diagram-sd6">
+%%{init:{'theme':'default','themeVariables':{'primaryColor':'#D1FAE5','primaryTextColor':'#1E293B','primaryBorderColor':'#059669','lineColor':'#64748B','secondaryColor':'#F1F5F9','tertiaryColor':'#EEF2FF','noteBkgColor':'#FEF3C7','noteTextColor':'#92400E','fontSize':'14px'}}}%%
+sequenceDiagram
+    actor K as Karyawan
+    participant B as Browser
+    participant PC as Atk_Pengambilan_Controller
+    participant MKM as Master_Karyawan_model
+    participant DB as Database
+    participant S as Session
+
+    K->>B: Akses /button (self-service portal)
+    B->>PC: GET/POST button()
+    PC->>S: Cek session current_karyawan_atk
+
+    alt Session belum ada - Form Identitas
+        PC->>DB: SELECT * FROM inventory_location
+        DB-->>PC: Data lokasi
+        PC-->>B: Load View button.php (form: NIK, Nama, Divisi, Lokasi)
+
+        K->>B: Input NIK (AJAX realtime)
+        B->>PC: POST get_karyawan_by_nik(nik_peminjam)
+        PC->>MKM: check_nik_valid(nik)
+        MKM->>DB: SELECT * FROM master_karyawan WHERE nik=?
+        DB-->>MKM: Data karyawan
+        MKM-->>PC: $karyawan
+        alt NIK Valid
+            PC-->>B: JSON {found:true, nama_karyawan, divisi_id}
+            B-->>K: Auto-fill nama & divisi
+        else NIK Tidak Valid
+            PC-->>B: JSON {found:false}
+            B-->>K: Pesan NIK tidak ditemukan
+        end
+
+        K->>B: Submit form identitas
+        B->>PC: POST button() dengan identitas
+        PC->>S: set_userdata(current_karyawan_atk, {nik, nama, divisi, lokasi})
+        PC-->>B: Load View sukses_user_view.php
+
+    else Session aktif - Form Input Barang
+        PC->>DB: SELECT atk_pengambilan JOIN atk_product WHERE peminjam=nama
+        DB-->>PC: Riwayat pengajuan karyawan ini
+        PC-->>B: Load View sukses_user_view (riwayat + form tambah)
+    end
+
+    Note over K,DB: Tambah Barang ATK
+    K->>B: Pilih kategori, produk, jumlah, submit
+    B->>PC: POST tambah_user()
+    PC->>S: Ambil current_karyawan_atk
+    loop Setiap produk dipilih
+        PC->>DB: INSERT atk_pengambilan (status=2 Pending, nik, nama, divisi, lokasi, produk, jumlah)
+    end
+    DB-->>PC: Success
+    PC-->>B: Redirect ke button() - riwayat terbaru
+
+    Note over K,DB: Selesai Pengajuan
+    K->>B: Klik Selesai
+    B->>PC: GET selesai_pengajuan()
+    PC->>S: unset_userdata(current_karyawan_atk)
+    PC-->>B: Redirect ke button() - form identitas awal
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="desc-icon">✅</span> Validasi NIK via AJAX realtime</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Nama &amp; divisi auto-fill dari master_karyawan</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Session simpan identitas selama pengajuan</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Bisa tambah banyak produk sekaligus</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────── SD7 ── -->
+  <div class="diagram-card" id="sd7">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-num" style="background:linear-gradient(135deg,#DC2626,#D97706)">7</div>
+        <div>
+          <div class="card-title">Manajemen Inventory</div>
+          <div class="card-subtitle">CRUD data aset/inventory dengan soft delete &amp; filter lokasi/tipe</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="badge badge-red">Inventory_Controller</span>
+        <span class="badge badge-indigo">Inventory_model</span>
+        <button class="btn btn-download" onclick="downloadPNG('diagram-sd7','Alur_7_Inventory')">📥 Download PNG</button>
+        <button class="btn btn-download-svg" onclick="downloadSVG('diagram-sd7','Alur_7_Inventory')">📄 SVG</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mermaid-wrap">
+        <div class="mermaid" id="diagram-sd7">
+%%{init:{'theme':'default','themeVariables':{'primaryColor':'#FEE2E2','primaryTextColor':'#1E293B','primaryBorderColor':'#DC2626','lineColor':'#64748B','secondaryColor':'#F1F5F9','tertiaryColor':'#FEF3C7','noteBkgColor':'#FEF3C7','noteTextColor':'#92400E','fontSize':'14px'}}}%%
+sequenceDiagram
+    actor A as Admin / GA
+    participant B as Browser
+    participant IC as Inventory_Controller
+    participant IM as Inventory_model
+    participant LM as Location_model
+    participant TM as Inventory_Types_model
+    participant DB as Database
+
+    A->>B: Akses halaman Inventory
+    B->>IC: GET index()
+    IC->>IM: getAll()
+    IM->>DB: SELECT * FROM inventory JOIN location, types WHERE status=1
+    DB-->>IM: List inventory aktif
+    IC->>LM: getAll()
+    IC->>TM: getAll()
+    IC->>IM: jumlah_inventory()
+    IC->>IM: jumlah_inventory_per_produk()
+    IC-->>B: Load View inventory_dashboard
+
+    Note over A,DB: Edit Data Inventory
+    A->>B: Klik Edit
+    B->>IC: GET view_ubah(inventory_id)
+    IC->>IM: view_update(where, inventory)
+    IM->>DB: SELECT * FROM inventory WHERE inventory_id=?
+    DB-->>IM: Data inventory
+    IC->>LM: getAll()
+    IC->>TM: getAll()
+    IC-->>B: Load View form update
+    A->>B: Submit form edit
+    B->>IC: POST update()
+    IC->>IM: update(where, data, inventory)
+    IM->>DB: UPDATE inventory SET nama, SN, lokasi, harga, qty, updated_at=now()
+    DB-->>IM: Success
+    IC-->>B: Redirect + flash success
+
+    Note over A,DB: Soft Delete Inventory
+    A->>B: Klik Hapus
+    B->>IC: GET hapus(inventory_id)
+    IC->>IM: update(where, status=0, inventory)
+    IM->>DB: UPDATE inventory SET inventory_status=0 WHERE id=?
+    DB-->>IM: Success
+    IC-->>B: Redirect + flash success
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="desc-icon">✅</span> Soft delete — data tetap di DB dengan status=0</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Relasi ke inventory_location &amp; inventory_types</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Field: nama, serial number, harga, qty, material</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> updated_at dicatat otomatis saat perubahan</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────── SD8 ── -->
+  <div class="diagram-card" id="sd8">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-num" style="background:linear-gradient(135deg,#7C3AED,#DC2626)">8</div>
+        <div>
+          <div class="card-title">Manajemen Akun User (oleh GA)</div>
+          <div class="card-subtitle">General Affairs mengelola semua akun: tambah, edit, nonaktifkan user</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="badge badge-indigo">MasterUser Controller</span>
+        <span class="badge badge-red">Khusus Role: GA</span>
+        <button class="btn btn-download" onclick="downloadPNG('diagram-sd8','Alur_8_Manajemen_Akun')">📥 Download PNG</button>
+        <button class="btn btn-download-svg" onclick="downloadSVG('diagram-sd8','Alur_8_Manajemen_Akun')">📄 SVG</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mermaid-wrap">
+        <div class="mermaid" id="diagram-sd8">
+%%{init:{'theme':'default','themeVariables':{'primaryColor':'#EDE9FE','primaryTextColor':'#1E293B','primaryBorderColor':'#7C3AED','lineColor':'#64748B','secondaryColor':'#F1F5F9','tertiaryColor':'#FEE2E2','noteBkgColor':'#FEF3C7','noteTextColor':'#92400E','fontSize':'14px'}}}%%
+sequenceDiagram
+    actor GA as General Affairs
+    participant B as Browser
+    participant MU as MasterUser Controller
+    participant AM as Akun_model
+    participant DB as Database
+    participant S as Session
+
+    GA->>B: Akses /admin/akun/masteruser
+    B->>MU: GET index()
+    MU->>S: Cek logged_in & role
+    alt Tidak login
+        MU-->>B: Redirect /login
+    else Bukan GA
+        MU-->>B: show_error 403 Akses Terlarang
+    else Authorized GA
+        MU->>AM: view_akun()
+        AM->>DB: SELECT * FROM akun WHERE status=1
+        DB-->>AM: List user aktif
+        AM-->>MU: $data user
+        MU-->>B: Load View tabel user
+    end
+
+    Note over GA,DB: Tambah User Baru
+    GA->>B: Klik Tambah, isi form, submit
+    B->>MU: POST tambah()
+    MU->>MU: Validate (nama, role, username unique, email unique, usia>17)
+    alt Validasi gagal
+        MU-->>B: Redirect form input + flash error
+    else Validasi berhasil
+        alt Ada foto profil
+            MU->>MU: Upload foto ke /assets/image/profile/
+            MU->>DB: INSERT akun (role, nama, username, md5(pass), foto, status=1)
+        else Tanpa foto
+            MU->>DB: INSERT akun (role, nama, username, md5(pass), status=1)
+        end
+        DB-->>MU: Success
+        MU-->>B: Redirect ke index + flash success
+    end
+
+    Note over GA,DB: Update Akun User
+    GA->>B: Klik Edit, ubah data, submit
+    B->>MU: POST updateAkun()
+    MU->>AM: update(data)
+    AM->>DB: UPDATE akun SET role, nama, email, username WHERE id=?
+    DB-->>AM: Success
+    MU-->>B: Redirect + flash success
+
+    Note over GA,DB: Nonaktifkan Akun
+    GA->>B: Klik Hapus user
+    B->>MU: GET hapus(id_akun)
+    MU->>AM: delete({id_akun, status:0})
+    AM->>DB: UPDATE akun SET status=0 WHERE id_akun=?
+    DB-->>AM: Success
+    MU-->>B: Redirect + flash success
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <div class="desc-grid">
+        <div class="desc-icon">🔒</div>
+        <div class="desc-item" style="grid-column:span 1">Hanya GA yang bisa akses halaman ini</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Validasi usia minimal 17 tahun via callback</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Password hanya diupdate jika field diisi</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Soft delete — akun dinonaktifkan, tidak dihapus</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────── SD9 ── -->
+  <div class="diagram-card" id="sd9">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-num" style="background:linear-gradient(135deg,#64748B,#4F46E5)">9</div>
+        <div>
+          <div class="card-title">Session Timeout &amp; Auto Logout</div>
+          <div class="card-subtitle">Mekanisme keamanan otomatis yang menghapus sesi pengguna yang tidak aktif</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="badge badge-indigo">check_timeout()</span>
+        <span class="badge badge-yellow">Admin: 30 mnt</span>
+        <span class="badge badge-green">Login: 60 mnt</span>
+        <button class="btn btn-download" onclick="downloadPNG('diagram-sd9','Alur_9_Session_Timeout')">📥 Download PNG</button>
+        <button class="btn btn-download-svg" onclick="downloadSVG('diagram-sd9','Alur_9_Session_Timeout')">📄 SVG</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mermaid-wrap">
+        <div class="mermaid" id="diagram-sd9">
+%%{init:{'theme':'default','themeVariables':{'primaryColor':'#F1F5F9','primaryTextColor':'#1E293B','primaryBorderColor':'#64748B','lineColor':'#64748B','secondaryColor':'#EEF2FF','tertiaryColor':'#FEE2E2','noteBkgColor':'#FEF3C7','noteTextColor':'#92400E','fontSize':'14px'}}}%%
+sequenceDiagram
+    actor U as User / Admin / GA
+    participant B as Browser
+    participant C as Setiap Controller
+    participant S as Session
+
+    U->>B: Request ke halaman apapun
+    B->>C: HTTP Request
+    C->>S: Ambil last_activity dari session
+    C->>C: session_life = time() - last_activity
+
+    alt Admin Dashboard (timeout 1800 detik / 30 menit)
+        alt session_life lebih dari 1800 detik
+            C->>S: sess_destroy()
+            C-->>B: Redirect /login
+            B-->>U: Halaman login + Pesan sesi habis
+        else Masih aktif
+            C->>S: Update last_activity = time()
+            C->>C: Lanjut proses normal
+            C-->>B: Response halaman
+        end
+    else Login Controller (timeout 3600 detik / 60 menit)
+        alt session_life lebih dari 3600 detik
+            C->>S: unset_userdata() + sess_destroy()
+            C->>S: set_flashdata(Sesi habis, silakan login)
+            C-->>B: Redirect /login
+            B-->>U: Halaman login + Pesan sesi habis
+        else Masih aktif
+            C->>S: Update last_activity = time()
+            C-->>B: Response halaman normal
+        end
+    end
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="desc-icon">⏱️</span> Admin Dashboard: timeout 1800 detik (30 menit)</div>
+        <div class="desc-item"><span class="desc-icon">⏱️</span> Login Controller: timeout 3600 detik (60 menit)</div>
+        <div class="desc-item"><span class="desc-icon">🔒</span> last_activity diperbarui setiap request aktif</div>
+        <div class="desc-item"><span class="desc-icon">✅</span> Flash message tampil saat redirect ke login</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ARCHITECTURE TABLE ── -->
+  <div style="margin-bottom:3rem;">
+    <div class="section-title">🏗️ Ringkasan Arsitektur Sistem</div>
+    <div class="diagram-card">
+      <div class="card-body" style="padding:0;">
+        <table class="arch-table">
+          <thead>
+            <tr><th>Komponen</th><th>File / Class</th><th>Fungsi Utama</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge badge-indigo">Framework</span></td><td><span class="code-tag">CodeIgniter</span></td><td>MVC Pattern — Router, Session, Form Validation, Upload</td></tr>
+            <tr><td><span class="badge badge-green">Auth Controllers</span></td><td><span class="code-tag">Auth/Login.php</span> · <span class="code-tag">Auth/Regis.php</span></td><td>Login, logout, registrasi user, cek session &amp; timeout</td></tr>
+            <tr><td><span class="badge badge-red">Admin Controllers</span></td><td><span class="code-tag">Admin_Dashboard_Controller</span> · <span class="code-tag">Atk_Product_Controller</span> · <span class="code-tag">Atk_Pengambilan_Controller</span> · <span class="code-tag">Inventory_Controller</span> · <span class="code-tag">MasterUser</span></td><td>Kelola produk ATK, pengambilan, inventory, user, dashboard rekap</td></tr>
+            <tr><td><span class="badge badge-yellow">User Controllers</span></td><td><span class="code-tag">User_Dashboard_Controller</span></td><td>Dashboard untuk role User biasa</td></tr>
+            <tr><td><span class="badge badge-indigo">Model Utama</span></td><td><span class="code-tag">Akun_model</span> · <span class="code-tag">ATK_Product_model</span> · <span class="code-tag">Atk_Pengambilan_model</span> · <span class="code-tag">Inventory_model</span> · <span class="code-tag">Master_Karyawan_model</span></td><td>Query database CRUD untuk semua entitas utama</td></tr>
+            <tr><td><span class="badge badge-green">Database</span></td><td><span class="code-tag">MySQL</span></td><td>akun, atk_product, atk_pengambilan, inventory, divisi_categories, inventory_location, master_karyawan</td></tr>
+            <tr><td><span class="badge badge-red">Library PDF</span></td><td><span class="code-tag">DomPDF</span> · <span class="code-tag">FPDF</span></td><td>Export laporan pengambilan ATK &amp; data produk ke PDF</td></tr>
+            <tr><td><span class="badge badge-yellow">Library Excel</span></td><td><span class="code-tag">PhpSpreadsheet</span></td><td>Export rekap karyawan &amp; divisi ke file .xlsx dengan styling</td></tr>
+            <tr><td><span class="badge badge-indigo">Role Akses</span></td><td><span class="code-tag">Admin</span> · <span class="code-tag">GA</span> · <span class="code-tag">User</span></td><td>GA = akses tertinggi, Admin = kelola ATK &amp; inventory, User = pengajuan ATK</td></tr>
+            <tr><td><span class="badge badge-green">Status ATK</span></td><td><span class="code-tag">0</span>=Rejected · <span class="code-tag">1</span>=Approved · <span class="code-tag">2</span>=Pending</td><td>Stok HANYA dipotong saat status berubah menjadi 1 (Approved)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer style="border-top:1px solid var(--border);padding:1.3rem 2rem;text-align:center;color:var(--text-muted);font-size:.8rem;background:#fff;">
+  <p>📐 Sequence Diagram — <strong style="color:var(--primary)">AsiaServ Asset Management System</strong> &nbsp;|&nbsp; <span id="genDate"></span></p>
+  <p style="margin-top:.25rem;">CodeIgniter MVC · MySQL · PhpSpreadsheet · DomPDF · FPDF</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+<button id="scrollTop" title="Kembali ke atas" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
+
+<script>
+  // ── MERMAID ──
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    securityLevel: 'loose',
+    sequence: {
+      diagramMarginX: 30, diagramMarginY: 20,
+      actorMargin: 55, width: 150, height: 55,
+      boxMargin: 10, boxTextMargin: 5,
+      noteMargin: 10, messageMargin: 35,
+      mirrorActors: true, useMaxWidth: true,
+    }
+  });
+
+  // Hide loading
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loading').classList.add('hidden');
+    }, 1000);
+  });
+
+  // Gen date
+  document.getElementById('genDate').textContent = new Date().toLocaleDateString('id-ID',{
+    day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+
+  // Scroll to top
+  window.addEventListener('scroll', () => {
+    document.getElementById('scrollTop').classList.toggle('show', window.scrollY > 300);
+  });
+
+  // ── TOAST ──
+  function showToast(msg, duration = 2500) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  // ── GET SVG FROM MERMAID DIV ──
+  function getSVGElement(diagramId) {
+    const container = document.getElementById(diagramId);
+    if (!container) return null;
+    return container.querySelector('svg');
+  }
+
+  // ── DOWNLOAD PNG ──
+  function downloadPNG(diagramId, filename) {
+    const svg = getSVGElement(diagramId);
+    if (!svg) { showToast('❌ Diagram belum selesai dirender. Coba lagi sebentar.'); return; }
+
+    showToast('⏳ Menyiapkan gambar PNG...');
+
+    // Clone SVG dan tambahkan background putih
+    const clone = svg.cloneNode(true);
+    const svgWidth  = svg.getBoundingClientRect().width  || parseInt(svg.getAttribute('width'))  || 1200;
+    const svgHeight = svg.getBoundingClientRect().height || parseInt(svg.getAttribute('height')) || 800;
+
+    clone.setAttribute('width',  svgWidth);
+    clone.setAttribute('height', svgHeight);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+    // Background putih
+    const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bgRect.setAttribute('width',  '100%');
+    bgRect.setAttribute('height', '100%');
+    bgRect.setAttribute('fill',   'white');
+    clone.insertBefore(bgRect, clone.firstChild);
+
+    const svgData = new XMLSerializer().serializeToString(clone);
+    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const url     = URL.createObjectURL(svgBlob);
+
+    const img = new Image();
+    const scale = 2; // resolusi 2x untuk kualitas tinggi
+
+    img.onload = function () {
+      const canvas  = document.createElement('canvas');
+      canvas.width  = svgWidth  * scale;
+      canvas.height = svgHeight * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+
+      const a = document.createElement('a');
+      a.download = filename + '.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('✅ PNG berhasil didownload!');
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      showToast('❌ Gagal membuat gambar. Coba Export SVG.');
+    };
+    img.src = url;
+  }
+
+  // ── DOWNLOAD SVG ──
+  function downloadSVG(diagramId, filename) {
+    const svg = getSVGElement(diagramId);
+    if (!svg) { showToast('❌ Diagram belum selesai dirender.'); return; }
+
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+    // Tambahkan background putih
+    const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bgRect.setAttribute('width',  '100%');
+    bgRect.setAttribute('height', '100%');
+    bgRect.setAttribute('fill',   'white');
+    clone.insertBefore(bgRect, clone.firstChild);
+
+    const svgData = new XMLSerializer().serializeToString(clone);
+    const blob    = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const url     = URL.createObjectURL(blob);
+    const a       = document.createElement('a');
+    a.download    = filename + '.svg';
+    a.href        = url;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('✅ SVG berhasil didownload!');
+  }
+
+  // ── DOWNLOAD FULL HTML ──
+  function downloadFullHTML() {
+    showToast('⏳ Menyiapkan file HTML...');
+    setTimeout(() => {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = 'Sequence_Diagram_AsiaServ_Asset_Management.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('✅ File HTML berhasil didownload!');
+    }, 300);
+  }
+</script>
+</body>
+</html>
